@@ -38,6 +38,32 @@ into a standalone executable — this is a real PC port, not an emulator.
 No Python, compiler or setup step is needed to **play** — the recompiled game is
 already compiled inside the executable.
 
+### Disc image formats
+
+The runtime accepts **`.cue`, `.bin`, `.iso` and `.chd`**. You can mount an ISO
+or CHD directly in the launcher. Prefer a full Redump `.cue` + track set when
+available, because the CUE preserves the disc's track layout and CD audio.
+
+For local code generation, cooked `.iso` files are normalized by the framework's
+existing preparation tool. CHD files need one extra extraction step with
+[MAME's `chdman`](https://www.mamedev.org/). This fork includes a helper that
+accepts BIN/CUE/ISO/CHD and can then start code generation:
+
+```powershell
+# Put your legally dumped image in disc/, then run from the repository root.
+# chdman.exe must be available on PATH when the input is .chd.
+python tools/prepare_disc_image.py "disc/Bloody Roar II (USA).chd" --config game_us.toml --generate
+
+# ISO example:
+python tools/prepare_disc_image.py "disc/Bloody Roar II (USA).iso" --config game_us.toml --generate
+```
+
+For `.chd`, the helper extracts a temporary CUE/track set with `chdman extractcd`,
+feeds that set into the normal PSXRecomp preparation flow, and removes the
+temporary extraction afterward. The normalized working BIN/CUE and extracted
+boot executable stay under the configured local `disc/` output directory.
+
+
 > **One executable, any supported region.** The same binary runs the European,
 > USA and Japan/Asia discs — it detects which one you mounted and runs that
 > region's code. Japan/Asia is included for testing but is **not officially
@@ -226,7 +252,7 @@ the private `generated` repo only at build time).
 
 ```text
 BloodyRoar2Recomp/
-├── disc/                # NOT included. Your legal copy of the game (.bin/.cue) — see baserom.md
+├── disc/                # Local, git-ignored image workspace (.bin/.cue/.iso/.chd) — see disc/README.md
 ├── psxrecomp/           # Runtime + recompiler (submodule)
 ├── recomp-ui/           # Launcher UI (submodule)
 ├── mods/                # Curated mod catalog (manifests .psxmod)
@@ -257,14 +283,13 @@ The `recomp-ui` gitlink is updated to `b688ca79109bc3cc30a6f9de66d81ea70f0acf81`
 
 ## Copyright / Legal
 
-**The game and its data are NOT distributed.** You must supply the files from
-your **legally obtained** copy of *Bloody Roar II* (the `.bin` / `.cue` disc
+**The game and its data are NOT distributed.** You must supply files from
+your **legally obtained** copy of *Bloody Roar II* (BIN/CUE, ISO or CHD disc
 images). This project follows the "copyright-friendly" convention of the
 static-recompilation community (e.g. `mstan`'s recomp projects): the code,
 launcher and tools are distributed; **the game's copyrighted content is not**.
 
-- See `baserom.md` for the exact file identity (size and checksums) of both
-  regions and how to obtain the dumps.
+- See `baserom.md` for exact regional disc identities and `disc/README.md` for the local image workspace and supported formats.
 - The recompiled code (`generated/`) is generated **locally** from your discs
   and is **never committed** to the repository.
 - Disc images under `disc/` are gitignored and must never be committed. Retail

@@ -22,6 +22,9 @@
 /saves-japan/
 /prepared_disc/
 /disc/
+!/disc/
+/disc/*
+!/disc/README.md
 .settings/
 
 # Disc / image / memcard formats

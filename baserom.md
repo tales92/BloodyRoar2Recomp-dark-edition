@@ -6,10 +6,34 @@ of them are distributed by this project.** This document lets you verify you
 have the exact files the recompile expects, the same way other static
 recompilation projects do (e.g. `baserom.md` in mstan's recomp projects).
 
-## Disc images (`.bin` / `.cue`)
+## Accepted disc-image formats
 
-The game is distributed on a single-disc CD-ROM. The recompile reads the data
-track (Track 01) as a `.bin` plus its `.cue`.
+The runtime can mount `.cue`, `.bin`, cooked `.iso` and MAME-compatible
+`.chd` images. For best track/TOC preservation, use a full Redump CUE with all
+referenced track files when available.
+
+For **code generation**:
+- `.cue` / `.bin`: accepted by the normal preparation flow (use the CUE
+  when one exists, so audio tracks are retained).
+- `.iso`: accepted directly and normalized to a working MODE2/2352 BIN/CUE
+  by `psxrecomp/tools/prepare_disc.py`.
+- `.chd`: the runtime mounts it directly through libchdr. Before code
+  generation, this fork's `tools/prepare_disc_image.py` uses MAME `chdman` to
+  extract a temporary CUE/track set, then invokes the normal preparation flow.
+
+Run from the repository root:
+
+```powershell
+# CHD input (chdman.exe must be on PATH):
+python tools/prepare_disc_image.py "disc/Bloody Roar II (USA).chd" --config game_us.toml --generate
+
+# ISO input:
+python tools/prepare_disc_image.py "disc/Bloody Roar II (USA).iso" --config game_us.toml --generate
+```
+
+The helper supports `.bin`, `.cue`, `.iso` and `.chd`. It never copies
+disc images into Git; normalized images, boot executables and receipts remain
+local and are covered by `.gitignore`.
 
 ### Europe (SLES-01722) — primary
 
