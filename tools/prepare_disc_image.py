@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Optional
 
 ROOT = Path(__file__).resolve().parents[1]
 FRAMEWORK_PREP = ROOT / "psxrecomp" / "tools" / "prepare_disc.py"
@@ -53,7 +54,7 @@ def resolve_input(path: str) -> Path:
     return source
 
 
-def resolve_chdman(explicit: str | None) -> str:
+def resolve_chdman(explicit: Optional[str]) -> str:
     if explicit:
         candidate = Path(explicit).expanduser()
         if candidate.is_file():
